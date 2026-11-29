@@ -117,7 +117,8 @@
           "C) O acordo só poderá ser realizado pelo Atendimento Eletrônico."
         ],
         correct: 1,
-        explanation: "Sistema possui um valor mínimo para que possa haver um parcelamento."
+        explanation: "Sistema possui um valor mínimo para que possa haver um parcelamento.",
+        audioFile: "audio1.mp3"
       },
       {
         q: "2. Uma consultora realizou um acordo parcelado, mas não efetuou o pagamento da primeira parcela dentro do prazo. O que acontece?",
@@ -128,7 +129,8 @@
           "C) O acordo é cancelado e os títulos retornam à aba vencidos."
         ],
         correct: 2,
-        explanation: "Ao não realizar o pagamento da primeira parcela do acordo, ele vence e é quebrado automaticamente após a data de vencimento."
+        explanation: "Ao não realizar o pagamento da primeira parcela do acordo, ele vence e é quebrado automaticamente após a data de vencimento.",
+        audioFile: "audio2.mp3"
       },
       {
         q: "3. Uma consultora deseja realizar um segundo acordo parcelado sobre um título que já teve um acordo parcelado anteriormente. Qual informação está correta?",
@@ -139,7 +141,8 @@
           "C) É permitido realizar até três acordos, desde que haja pagamento parcial."
         ],
         correct: 0,
-        explanation: "São permitidos até dois acordos por título; após isso, será necessário o pagamento à vista."
+        explanation: "São permitidos até dois acordos por título; após isso, será necessário o pagamento à vista.",
+        audioFile: "audio3.mp3"
       }
     ];
 
@@ -148,13 +151,38 @@
     let answered = false;
     let timeLeft = TIME_LIMIT;
     let timerId = null;
+    let currentAudio = null;
 
-    function speak(text) {
+    function stopAudio() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakFallback(text) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "pt-BR";
       window.speechSynthesis.speak(utter);
+    }
+
+    function playExplanationAudio(item, statusPrefix = "") {
+      stopAudio();
+      if (item.audioFile) {
+        const audio = new Audio(item.audioFile);
+        currentAudio = audio;
+        audio.play().catch(() => {
+          speakFallback(statusPrefix + item.explanation);
+        });
+      } else {
+        speakFallback(statusPrefix + item.explanation);
+      }
     }
 
     function startTimer() {
@@ -200,7 +228,7 @@
         </div>
         <div class="actions">
           <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Próxima pergunta</button>
-          <button class="btn btn-secondary" onclick="speak(questions[index].explanation)">Ouvir explicação</button>
+          <button class="btn btn-secondary" onclick="playExplanationAudio(questions[index])">Ouvir explicação</button>
         </div>
       `;
       startTimer();
@@ -238,11 +266,11 @@
       document.getElementById("next-btn").disabled = false;
 
       const statusSpeech = timedOut ? "Tempo esgotado. " : isRight ? "Acertou. " : "Errou. ";
-      speak(statusSpeech + item.explanation);
+      playExplanationAudio(item, statusSpeech);
     }
 
     function nextQuestion() {
-      window.speechSynthesis && window.speechSynthesis.cancel();
+      stopAudio();
       index++;
       if (index < questions.length) {
         renderQuestion();
@@ -253,6 +281,7 @@
 
     function renderResult() {
       clearInterval(timerId);
+      stopAudio();
       const app = document.getElementById("app");
       app.innerHTML = `
         <div class="score-box">
