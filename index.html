@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz: Regras de Negociação e Acordos</title>
+  <title>Quiz: Atendimento, Histórico e Validação</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -14,7 +14,7 @@
       line-height: 1.5;
     }
     .container {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       background: #ffffff;
       border-radius: 16px;
@@ -51,7 +51,7 @@
     }
     h1 { font-size: 20px; margin-bottom: 6px; }
     .subtitle { color: #475569; font-size: 14px; margin-bottom: 16px; }
-    .question { font-size: 17px; font-weight: 600; margin-bottom: 12px; }
+    .question { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
     .tip-box {
       background: #f8fafc;
       border-left: 4px solid #0284c7;
@@ -98,51 +98,67 @@
     .btn-primary { background: #0284c7; color: #fff; }
     .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
     .btn-secondary { background: #e2e8f0; color: #0f172a; }
-    .score-box { text-align: center; padding: 12px 0; }
-    .score-num { font-size: 36px; font-weight: 800; color: #0284c7; margin: 10px 0; }
+    .score-box { padding: 12px 0; }
+    .score-header { text-align: center; margin-bottom: 18px; }
+    .score-num { font-size: 36px; font-weight: 800; color: #0284c7; margin: 8px 0; }
+    .summary-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .summary-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      font-size: 14px;
+    }
+    .center-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   </style>
 </head>
 <body>
   <div class="container" id="app"></div>
 
   <script>
-    const TIME_LIMIT = 35;
+    const TIME_LIMIT = 30;
     const questions = [
       {
-        q: "1. Uma consultora possui um título de R$ 180,00 vencido e deseja negociar o pagamento. Qual condição se aplica?",
-        tip: "Dica: Valor mínimo",
+        q: "1. O cliente informa que recebeu uma confirmação de aprovação do pedido. Entretanto, ao consultar o 'VINISIS', o operador identifica que o status permanece como 'Aguardando validação'. O histórico apresenta uma tentativa de aprovação que não foi concluída.",
+        tip: "Dica: Nem toda atualização representa a conclusão de uma etapa. Consulte o histórico antes de interpretar o status.",
         options: [
-          "A) O acordo deverá obrigatoriamente ser parcelado.",
-          "B) O pagamento poderá ser realizado à vista, pois o título é inferior a R$ 240,00.",
-          "C) O acordo só poderá ser realizado pelo Atendimento Eletrônico."
+          "A) Informar que o pedido está aprovado, considerando a confirmação recebida pelo cliente.",
+          "B) Verificar o histórico da tentativa da aprovação e identificar se existe alguma pendência.",
+          "C) Solicitar que o cliente realize um novo pedido."
         ],
         correct: 1,
-        explanation: "Sistema possui um valor mínimo para que possa haver um parcelamento.",
-        audioFile: "audio1.m4a"
+        explanationCorrect: "Correto! A consulta ao histórico permite identificar que a tentativa de aprovação não foi concluída. É importante compreender a situação atual antes de transmitir qualquer informação ao cliente.",
+        explanationWrong: "Atenção! Uma confirmação recebida não significa necessariamente que o pedido foi aprovado. O status atual e o histórico precisam ser analisados em conjunto para evitar informações incorretas.",
+        audioCorrect: "audio1certo.m4a",
+        audioWrong: "audio1errado.m4a"
       },
       {
-        q: "2. Uma consultora realizou um acordo parcelado, mas não efetuou o pagamento da primeira parcela dentro do prazo. O que acontece?",
-        tip: "Dica: Acordo Vencido",
+        q: "2. Durante a consulta, o operador localiza um pedido com o número informado pelo cliente. Entretanto, o nome cadastrado no sistema não corresponde ao nome apresentado durante o atendimento.",
+        tip: "Dica: Encontrar um registro não significa que ele pertence necessariamente à pessoa que está sendo atendida.",
         options: [
-          "A) Apenas a primeira parcela é cancelada, mantendo as demais.",
-          "B) O acordo permanece ativo por mais 30 dias.",
-          "C) O acordo é cancelado e os títulos retornam à aba vencidos."
+          "A) Continuar a consulta pois o número do pedido corresponde ao informado.",
+          "B) Ignorar a divergência e fornecer os detalhes do pedido.",
+          "C) Interromper a consulta detalhada e validar a identificação do cliente conforme o procedimento de segurança."
         ],
         correct: 2,
-        explanation: "Ao não realizar o pagamento da primeira parcela do acordo, ele vence e é quebrado automaticamente após a data de vencimento.",
-        audioFile: "audio2.m4a"
+        explanationCorrect: "Muito bem! A validação cadastral é fundamental para garantir que as informações sejam compartilhadas com a pessoa correta. A divergência precisa ser esclarecida antes de prosseguir.",
+        explanationWrong: "Cuidado! A correspondência do número do pedido, isoladamente, não elimina a necessidade de validar a identidade. Informações cadastrais divergentes exigem atenção antes de continuar.",
+        audioCorrect: "audio2certo.m4a",
+        audioWrong: "audio2errado.m4a"
       },
       {
-        q: "3. Uma consultora deseja realizar um segundo acordo parcelado sobre um título que já teve um acordo parcelado anteriormente. Qual informação está correta?",
-        tip: "Dica: Quantidade de parcelamento",
+        q: "3. Um cliente entra em contato porque seu pedido não apresenta movimentações recentes. No 'VINIISIS', o status aparece como 'Em separação', mas a última atualização ocorreu há seis dias. Não há previsão de conclusão registrada.",
+        tip: "Dica: O status atual mostra uma etapa, mas a data da última movimentação pode revelar uma situação que merece investigação.",
         options: [
-          "A) É permitido, pois são autorizados até dois acordos parcelados por título.",
-          "B) Não é permitido realizar um segundo acordo sobre o mesmo título.",
-          "C) É permitido realizar até três acordos, desde que haja pagamento parcial."
+          "A) Informar que o pedido está dentro do prazo, mesmo sem verificar outras informações.",
+          "B) Consultar o histórico completo, verificar possíveis ocorrências e verificar se existe alguma pendência de processamento.",
+          "C) Orientar o cliente aguardar indefinidamente uma nova atualização."
         ],
-        correct: 0,
-        explanation: "São permitidos até dois acordos por título; após isso, será necessário o pagamento à vista.",
-        audioFile: "audio3.m4a"
+        correct: 1,
+        explanationCorrect: "Excelente! A análise do histórico permite identificar possíveis interrupções no processo. O operador deve investigar a ausência de movimentação antes de apresentar uma orientação.",
+        explanationWrong: "Não basta repetir o status exibido na tela. A ausência de atualizações por vários dias é um indicativo de que a situação precisa ser investigada para que o cliente receba uma orientação adequada.",
+        audioCorrect: "audio3certo.m4a",
+        audioWrong: "audio3errado.m4a"
       }
     ];
 
@@ -152,6 +168,7 @@
     let timeLeft = TIME_LIMIT;
     let timerId = null;
     let currentAudio = null;
+    let records = [];
 
     function stopAudio() {
       if (currentAudio) {
@@ -172,16 +189,17 @@
       window.speechSynthesis.speak(utter);
     }
 
-    function playExplanationAudio(item, statusPrefix = "") {
+    function playOutcomeAudio(item, isRight, fallbackText) {
       stopAudio();
-      if (item.audioFile) {
-        const audio = new Audio(item.audioFile);
+      const file = isRight ? item.audioCorrect : item.audioWrong;
+      if (file) {
+        const audio = new Audio(file);
         currentAudio = audio;
         audio.play().catch(() => {
-          speakFallback(statusPrefix + item.explanation);
+          speakFallback(fallbackText);
         });
       } else {
-        speakFallback(statusPrefix + item.explanation);
+        speakFallback(fallbackText);
       }
     }
 
@@ -215,8 +233,8 @@
           <span class="badge">Questão ${index + 1} de ${questions.length}</span>
           <span class="timer" id="timer">Tempo: ${TIME_LIMIT}s</span>
         </div>
-        <h1>Regras de Negociação e Acordos</h1>
-        <p class="subtitle">Responda antes do tempo acabar e ouça a explicação.</p>
+        <h1>Quiz: Análise de Pedidos e Validação</h1>
+        <p class="subtitle">Leia com atenção, use a dica e responda em até ${TIME_LIMIT} segundos.</p>
         <div class="question">${item.q}</div>
         <div class="tip-box"><strong>${item.tip}</strong></div>
         <div class="options">
@@ -228,7 +246,7 @@
         </div>
         <div class="actions">
           <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Próxima pergunta</button>
-          <button class="btn btn-secondary" onclick="playExplanationAudio(questions[index])">Ouvir explicação</button>
+          <button class="btn btn-secondary" id="replay-btn" onclick="replayCurrentAudio()" disabled>Ouvir áudio</button>
         </div>
       `;
       startTimer();
@@ -239,6 +257,7 @@
       answered = true;
       clearInterval(timerId);
 
+      const spentSeconds = Math.min(TIME_LIMIT, Math.max(0, TIME_LIMIT - timeLeft));
       const item = questions[index];
       const buttons = document.querySelectorAll("button.opt");
       buttons.forEach((btn, i) => {
@@ -250,23 +269,46 @@
       const isRight = selected === item.correct;
       if (isRight) score++;
 
+      const explanation = isRight ? item.explanationCorrect : item.explanationWrong;
+      const statusLabel = timedOut ? "Tempo esgotado" : (isRight ? "Acertou" : "Errou");
+      const chosenOption = selected !== null ? item.options[selected] : "Sem resposta (tempo esgotado)";
+
+      records.push({
+        questionNumber: index + 1,
+        chosenOption,
+        status: statusLabel,
+        spentSeconds
+      });
+
       const fb = document.getElementById("feedback");
       const title = document.getElementById("feedback-title");
       const text = document.getElementById("feedback-text");
 
       if (timedOut) {
-        title.textContent = "Tempo esgotado!";
+        title.textContent = "Tempo esgotado! (Errou)";
       } else if (isRight) {
         title.textContent = "Acertou!";
       } else {
         title.textContent = "Errou!";
       }
-      text.textContent = item.explanation;
+      text.textContent = explanation;
       fb.classList.add("show");
-      document.getElementById("next-btn").disabled = false;
 
-      const statusSpeech = timedOut ? "Tempo esgotado. " : isRight ? "Acertou. " : "Errou. ";
-      playExplanationAudio(item, statusSpeech);
+      document.getElementById("next-btn").disabled = false;
+      const replayBtn = document.getElementById("replay-btn");
+      replayBtn.disabled = false;
+      replayBtn.dataset.isRight = isRight ? "1" : "0";
+      replayBtn.dataset.explanation = explanation;
+
+      playOutcomeAudio(item, isRight, explanation);
+    }
+
+    function replayCurrentAudio() {
+      const replayBtn = document.getElementById("replay-btn");
+      if (!replayBtn || replayBtn.disabled) return;
+      const isRight = replayBtn.dataset.isRight === "1";
+      const explanation = replayBtn.dataset.explanation || "";
+      playOutcomeAudio(questions[index], isRight, explanation);
     }
 
     function nextQuestion() {
@@ -282,13 +324,27 @@
     function renderResult() {
       clearInterval(timerId);
       stopAudio();
+      const totalTime = records.reduce((acc, r) => acc + r.spentSeconds, 0);
       const app = document.getElementById("app");
+
       app.innerHTML = `
         <div class="score-box">
-          <span class="badge">Concluído</span>
-          <div class="score-num">${score} / ${questions.length}</div>
-          <p class="subtitle">Você concluiu o quiz sobre Regras de Negociação e Acordos.</p>
-          <button class="btn btn-primary" onclick="restartQuiz()">Refazer quiz</button>
+          <div class="score-header">
+            <span class="badge">Concluído</span>
+            <div class="score-num">${score} / ${questions.length}</div>
+            <p class="subtitle">Tempo total gasto: <strong>${totalTime}s</strong></p>
+          </div>
+          <div class="summary-list">
+            ${records.map(r => `
+              <div class="summary-item">
+                <div><strong>Questão ${r.questionNumber} — ${r.status}</strong> (${r.spentSeconds}s de ${TIME_LIMIT}s)</div>
+                <div><strong>Sua escolha:</strong> ${r.chosenOption}</div>
+              </div>
+            `).join("")}
+          </div>
+          <div class="center-actions">
+            <button class="btn btn-primary" onclick="restartQuiz()">Refazer quiz</button>
+          </div>
         </div>
       `;
     }
@@ -296,6 +352,7 @@
     function restartQuiz() {
       index = 0;
       score = 0;
+      records = [];
       renderQuestion();
     }
 
