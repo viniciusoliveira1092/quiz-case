@@ -3,124 +3,374 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz: Atendimento, Histórico e Validação</title>
+  <title>Operação VINISIS — Simulador de Atendimento</title>
   <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --panel-light: #1e293b;
+      --border: #334155;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f1f5f9;
-      color: #0f172a;
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
       padding: 16px;
       line-height: 1.5;
     }
-    .container {
-      max-width: 720px;
+    .game-shell {
+      max-width: 740px;
       margin: 0 auto;
-      background: #ffffff;
-      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
       padding: 20px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
-    .header {
+    .hud {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
       margin-bottom: 16px;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
     }
-    .badge {
-      background: #e0f2fe;
-      color: #0369a1;
-      font-weight: 700;
+    .pill {
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
       font-size: 13px;
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-    .timer {
-      background: #fef3c7;
-      color: #92400e;
       font-weight: 700;
-      font-size: 14px;
-      padding: 6px 12px;
+    }
+    .pill.score { color: var(--primary); }
+    .pill.combo { color: var(--warning); }
+    .pill.operator { color: #e2e8f0; }
+    .hearts {
+      font-size: 16px;
+      letter-spacing: 2px;
+    }
+    .sound-btn {
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .timer-wrap {
+      margin-bottom: 16px;
+    }
+    .timer-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .timer-label span.danger { color: var(--danger); }
+    .live-value {
+      color: var(--success);
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 2px 9px;
       border-radius: 999px;
+      font-size: 12px;
     }
-    .timer.danger {
-      background: #fee2e2;
-      color: #991b1b;
+    .live-value.low {
+      color: var(--warning);
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
     }
-    h1 { font-size: 20px; margin-bottom: 6px; }
-    .subtitle { color: #475569; font-size: 14px; margin-bottom: 16px; }
-    .question { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
-    .tip-box {
-      background: #f8fafc;
-      border-left: 4px solid #0284c7;
+    .timer-bar {
+      width: 100%;
+      height: 10px;
+      background: #0b1120;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--primary), #818cf8);
+      transition: width 0.95s linear, background 0.3s;
+    }
+    .timer-fill.danger {
+      background: linear-gradient(90deg, #dc2626, var(--warning));
+    }
+    .ticket-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 21px;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+    .name-form {
+      max-width: 360px;
+      margin: 0 auto 20px auto;
+      text-align: left;
+    }
+    .name-form label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .name-form input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #0b1120;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: 0.15s;
+    }
+    .name-form input:focus {
+      border-color: var(--primary);
+    }
+    .name-form input.invalid {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.08);
+    }
+    .error-msg {
+      color: #fca5a5;
+      font-size: 13px;
+      margin-top: 6px;
+      display: none;
+    }
+    .error-msg.show {
+      display: block;
+    }
+    .question-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .intel-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--primary);
       padding: 10px 12px;
       border-radius: 8px;
       font-size: 14px;
-      color: #334155;
+      color: #bae6fd;
       margin-bottom: 16px;
     }
-    .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
     button.opt {
       text-align: left;
       padding: 14px;
-      border: 2px solid #e2e8f0;
+      border: 1.5px solid var(--border);
       border-radius: 12px;
-      background: #fff;
+      background: var(--panel-light);
+      color: var(--text);
       font-size: 15px;
       cursor: pointer;
       transition: 0.15s;
     }
-    button.opt:hover:not(:disabled) { border-color: #0284c7; background: #f0f9ff; }
-    button.opt.correct { border-color: #16a34a; background: #dcfce7; color: #14532d; font-weight: 600; }
-    button.opt.wrong { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+    button.opt:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #26354d;
+      transform: translateY(-1px);
+    }
+    button.opt.correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.18);
+      color: #bbf7d0;
+      font-weight: 600;
+    }
+    button.opt.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+    }
     button.opt:disabled { cursor: default; }
     .feedback {
       display: none;
       padding: 14px;
       border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      background: #0b1120;
+      border: 1px solid var(--border);
       margin-bottom: 16px;
     }
     .feedback.show { display: block; }
-    .feedback-title { font-weight: 700; margin-bottom: 6px; font-size: 15px; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .feedback-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .feedback-title {
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .points-earned {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--warning);
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .btn {
       padding: 12px 18px;
       border: none;
       border-radius: 10px;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      transition: 0.15s;
     }
-    .btn-primary { background: #0284c7; color: #fff; }
-    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-secondary { background: #e2e8f0; color: #0f172a; }
-    .score-box { padding: 12px 0; }
-    .score-header { text-align: center; margin-bottom: 18px; }
-    .score-num { font-size: 36px; font-weight: 800; color: #0284c7; margin: 8px 0; }
-    .summary-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .btn-primary {
+      background: var(--primary-dark);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: #0369a1; }
+    .btn-primary:disabled {
+      background: #334155;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: var(--panel-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .start-box, .result-box {
+      text-align: center;
+      padding: 10px 0;
+    }
+    .rank-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+    .final-score {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 6px 0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .stat-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .summary-list {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
     .summary-item {
-      border: 1px solid #e2e8f0;
+      background: #0b1120;
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
-      background: #f8fafc;
       font-size: 14px;
     }
-    .center-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .summary-item p { color: var(--muted); margin-top: 4px; }
+    .center-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="container" id="app"></div>
+  <div class="game-shell" id="app"></div>
 
   <script>
     const TIME_LIMIT = 30;
+    const MAX_LIVES = 3;
+    const MAX_QUESTION_POINTS = 300;
+    const MIN_QUESTION_POINTS = 60;
+    const PENALTY_PER_SECOND = 8;
+
     const questions = [
       {
+        code: "CHAMADO #01 — VALIDAÇÃO DE PEDIDO",
         q: "1. O cliente informa que recebeu uma confirmação de aprovação do pedido. Entretanto, ao consultar o 'VINISIS', o operador identifica que o status permanece como 'Aguardando validação'. O histórico apresenta uma tentativa de aprovação que não foi concluída.",
-        tip: "Dica: Nem toda atualização representa a conclusão de uma etapa. Consulte o histórico antes de interpretar o status.",
+        tip: "Intel do Sistema: Nem toda atualização representa a conclusão de uma etapa. Consulte o histórico antes de interpretar o status.",
         options: [
           "A) Informar que o pedido está aprovado, considerando a confirmação recebida pelo cliente.",
           "B) Verificar o histórico da tentativa da aprovação e identificar se existe alguma pendência.",
@@ -133,8 +383,9 @@
         audioWrong: "audio1errado.m4a"
       },
       {
+        code: "CHAMADO #02 — SEGURANÇA CADASTRAL",
         q: "2. Durante a consulta, o operador localiza um pedido com o número informado pelo cliente. Entretanto, o nome cadastrado no sistema não corresponde ao nome apresentado durante o atendimento.",
-        tip: "Dica: Encontrar um registro não significa que ele pertence necessariamente à pessoa que está sendo atendida.",
+        tip: "Intel do Sistema: Encontrar um registro não significa que ele pertence necessariamente à pessoa que está sendo atendida.",
         options: [
           "A) Continuar a consulta pois o número do pedido corresponde ao informado.",
           "B) Ignorar a divergência e fornecer os detalhes do pedido.",
@@ -147,8 +398,9 @@
         audioWrong: "audio2errado.m4a"
       },
       {
+        code: "CHAMADO #03 — RASTREIO DE MOVIMENTAÇÃO",
         q: "3. Um cliente entra em contato porque seu pedido não apresenta movimentações recentes. No 'VINIISIS', o status aparece como 'Em separação', mas a última atualização ocorreu há seis dias. Não há previsão de conclusão registrada.",
-        tip: "Dica: O status atual mostra uma etapa, mas a data da última movimentação pode revelar uma situação que merece investigação.",
+        tip: "Intel do Sistema: O status atual mostra uma etapa, mas a data da última movimentação pode revelar uma situação que merece investigação.",
         options: [
           "A) Informar que o pedido está dentro do prazo, mesmo sem verificar outras informações.",
           "B) Consultar o histórico completo, verificar possíveis ocorrências e verificar se existe alguma pendência de processamento.",
@@ -162,13 +414,59 @@
       }
     ];
 
+    let playerName = "";
     let index = 0;
-    let score = 0;
+    let correctCount = 0;
+    let points = 0;
+    let combo = 0;
+    let lives = MAX_LIVES;
     let answered = false;
     let timeLeft = TIME_LIMIT;
     let timerId = null;
     let currentAudio = null;
+    let sfxEnabled = true;
     let records = [];
+
+    function calculateBasePoints(spentSeconds) {
+      const decayed = MAX_QUESTION_POINTS - (spentSeconds * PENALTY_PER_SECOND);
+      return Math.max(MIN_QUESTION_POINTS, decayed);
+    }
+
+    function playTone(type) {
+      if (!sfxEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === "win") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+          osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.16);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } else {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, ctx.currentTime);
+          osc.frequency.setValueAtTime(165, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.32);
+        }
+      } catch (e) {}
+    }
+
+    function toggleSfx() {
+      sfxEnabled = !sfxEnabled;
+      const btn = document.getElementById("sfx-toggle");
+      if (btn) btn.textContent = sfxEnabled ? "SFX: ON" : "SFX: OFF";
+    }
 
     function stopAudio() {
       if (currentAudio) {
@@ -203,6 +501,85 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderStart() {
+      stopAudio();
+      const app = document.getElementById("app");
+      app.innerHTML = `
+        <div class="start-box">
+          <span class="rank-badge">CENTRAL DE OPERAÇÕES VINISIS</span>
+          <h1>Simulador de Atendimento & Histórico</h1>
+          <p class="subtitle">
+            Resolva os ${questions.length} chamados antes que o relógio zere (${TIME_LIMIT}s por atendimento).<br/>
+            Cada segundo que passa reduz o valor da resposta (-${PENALTY_PER_SECOND} pts/s). Responda rápido e com precisão!
+          </p>
+
+          <div class="name-form">
+            <label for="player-name-input">Seu primeiro nome</label>
+            <input
+              id="player-name-input"
+              type="text"
+              placeholder="Ex.: Viniz"
+              value="${escapeHtml(playerName)}"
+              onkeydown="if(event.key === 'Enter') handleStart()"
+            />
+            <div class="error-msg" id="name-error">Digite seu primeiro nome para iniciar o turno.</div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-val">${MAX_QUESTION_POINTS} pts</div>
+              <div class="stat-lbl">Valor máximo inicial</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">-${PENALTY_PER_SECOND} pts/s</div>
+              <div class="stat-lbl">Decaimento por tempo</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">❤️❤️❤️</div>
+              <div class="stat-lbl">Integridade</div>
+            </div>
+          </div>
+
+          <div class="center-actions">
+            <button class="btn btn-primary" onclick="handleStart()">Iniciar Turno</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleStart() {
+      const input = document.getElementById("player-name-input");
+      const errorEl = document.getElementById("name-error");
+      const raw = input ? input.value.trim() : "";
+
+      if (!raw) {
+        if (input) input.classList.add("invalid");
+        if (errorEl) errorEl.classList.add("show");
+        return;
+      }
+
+      playerName = raw.split(/\s+/)[0];
+      startGame();
+    }
+
+    function startGame() {
+      index = 0;
+      correctCount = 0;
+      points = 0;
+      combo = 0;
+      lives = MAX_LIVES;
+      records = [];
+      renderQuestion();
+    }
+
     function startTimer() {
       clearInterval(timerId);
       timeLeft = TIME_LIMIT;
@@ -218,10 +595,30 @@
     }
 
     function updateTimerUI() {
-      const el = document.getElementById("timer");
-      if (!el) return;
-      el.textContent = `Tempo: ${timeLeft}s`;
-      el.classList.toggle("danger", timeLeft <= 10);
+      const textEl = document.getElementById("timer-text");
+      const fillEl = document.getElementById("timer-fill");
+      const liveValEl = document.getElementById("live-value");
+
+      const spent = Math.min(TIME_LIMIT, Math.max(0, TIME_LIMIT - timeLeft));
+      const currentWorth = calculateBasePoints(spent);
+
+      if (textEl) {
+        textEl.textContent = `${timeLeft}s`;
+        textEl.classList.toggle("danger", timeLeft <= 10);
+      }
+      if (liveValEl) {
+        liveValEl.textContent = `Valendo agora: ${currentWorth} pts`;
+        liveValEl.classList.toggle("low", currentWorth <= 140);
+      }
+      if (fillEl) {
+        const pct = Math.max(0, (timeLeft / TIME_LIMIT) * 100);
+        fillEl.style.width = `${pct}%`;
+        fillEl.classList.toggle("danger", timeLeft <= 10);
+      }
+    }
+
+    function renderHearts() {
+      return "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, MAX_LIVES - lives));
     }
 
     function renderQuestion() {
@@ -229,23 +626,48 @@
       const item = questions[index];
       const app = document.getElementById("app");
       app.innerHTML = `
-        <div class="header">
-          <span class="badge">Questão ${index + 1} de ${questions.length}</span>
-          <span class="timer" id="timer">Tempo: ${TIME_LIMIT}s</span>
+        <div class="hud">
+          <div class="hud-group">
+            <span class="pill operator">👤 ${escapeHtml(playerName)}</span>
+            <span class="pill">Chamado ${index + 1}/${questions.length}</span>
+            <span class="pill score" id="hud-score">${points} pts</span>
+            <span class="pill combo" id="hud-combo">Combo x${Math.max(1, combo)}</span>
+          </div>
+          <div class="hud-group">
+            <span class="hearts" id="hud-hearts">${renderHearts()}</span>
+            <button class="sound-btn" id="sfx-toggle" onclick="toggleSfx()">${sfxEnabled ? "SFX: ON" : "SFX: OFF"}</button>
+          </div>
         </div>
-        <h1>Quiz: Análise de Pedidos e Validação</h1>
-        <p class="subtitle">Leia com atenção, use a dica e responda em até ${TIME_LIMIT} segundos.</p>
-        <div class="question">${item.q}</div>
-        <div class="tip-box"><strong>${item.tip}</strong></div>
+
+        <div class="timer-wrap">
+          <div class="timer-label">
+            <span>SLA DO ATENDIMENTO</span>
+            <span class="live-value" id="live-value">Valendo agora: ${MAX_QUESTION_POINTS} pts</span>
+            <span id="timer-text">${TIME_LIMIT}s</span>
+          </div>
+          <div class="timer-bar">
+            <div class="timer-fill" id="timer-fill"></div>
+          </div>
+        </div>
+
+        <span class="ticket-tag">${item.code}</span>
+        <div class="question-card">${item.q}</div>
+        <div class="intel-box"><strong>${item.tip}</strong></div>
+
         <div class="options">
           ${item.options.map((opt, i) => `<button class="opt" onclick="finishQuestion(${i}, false)">${opt}</button>`).join("")}
         </div>
+
         <div class="feedback" id="feedback">
-          <div class="feedback-title" id="feedback-title"></div>
+          <div class="feedback-header">
+            <span class="feedback-title" id="feedback-title"></span>
+            <span class="points-earned" id="points-earned"></span>
+          </div>
           <p id="feedback-text"></p>
         </div>
+
         <div class="actions">
-          <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Próxima pergunta</button>
+          <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Próximo chamado</button>
           <button class="btn btn-secondary" id="replay-btn" onclick="replayCurrentAudio()" disabled>Ouvir áudio</button>
         </div>
       `;
@@ -267,30 +689,59 @@
       });
 
       const isRight = selected === item.correct;
-      if (isRight) score++;
+      let earned = 0;
+      let baseEarned = 0;
+      let comboBonus = 0;
+
+      if (isRight) {
+        correctCount++;
+        combo++;
+        baseEarned = calculateBasePoints(spentSeconds);
+        comboBonus = (combo - 1) * 40;
+        earned = baseEarned + comboBonus;
+        points += earned;
+        playTone("win");
+      } else {
+        combo = 0;
+        lives = Math.max(0, lives - 1);
+        playTone("lose");
+      }
+
+      document.getElementById("hud-score").textContent = `${points} pts`;
+      document.getElementById("hud-combo").textContent = `Combo x${Math.max(1, combo)}`;
+      document.getElementById("hud-hearts").textContent = renderHearts();
 
       const explanation = isRight ? item.explanationCorrect : item.explanationWrong;
-      const statusLabel = timedOut ? "Tempo esgotado" : (isRight ? "Acertou" : "Errou");
+      const statusLabel = timedOut ? "SLA Estourado" : (isRight ? "Acertou" : "Errou");
       const chosenOption = selected !== null ? item.options[selected] : "Sem resposta (tempo esgotado)";
 
       records.push({
         questionNumber: index + 1,
+        code: item.code,
         chosenOption,
         status: statusLabel,
-        spentSeconds
+        spentSeconds,
+        earned
       });
 
       const fb = document.getElementById("feedback");
       const title = document.getElementById("feedback-title");
+      const earnedEl = document.getElementById("points-earned");
       const text = document.getElementById("feedback-text");
 
       if (timedOut) {
-        title.textContent = "Tempo esgotado! (Errou)";
+        title.textContent = "Tempo esgotado! (-1 ❤️)";
+        earnedEl.textContent = "+0 pts";
       } else if (isRight) {
-        title.textContent = "Acertou!";
+        title.textContent = "Chamado resolvido com sucesso!";
+        earnedEl.textContent = comboBonus > 0
+          ? `+${earned} pts (${baseEarned} pelo tempo + ${comboBonus} combo)`
+          : `+${earned} pts (em ${spentSeconds}s)`;
       } else {
-        title.textContent = "Errou!";
+        title.textContent = "Falha no procedimento! (-1 ❤️)";
+        earnedEl.textContent = "+0 pts";
       }
+
       text.textContent = explanation;
       fb.classList.add("show");
 
@@ -321,6 +772,13 @@
       }
     }
 
+    function getRank() {
+      if (correctCount === questions.length && points >= 780) return "ESPECIALISTA SÊNIOR VINISIS";
+      if (correctCount === questions.length) return "ANALISTA PLENO DE OPERAÇÕES";
+      if (correctCount >= 2) return "ANALISTA EM EVOLUÇÃO";
+      return "OPERADOR EM TREINAMENTO";
+    }
+
     function renderResult() {
       clearInterval(timerId);
       stopAudio();
@@ -328,35 +786,45 @@
       const app = document.getElementById("app");
 
       app.innerHTML = `
-        <div class="score-box">
-          <div class="score-header">
-            <span class="badge">Concluído</span>
-            <div class="score-num">${score} / ${questions.length}</div>
-            <p class="subtitle">Tempo total gasto: <strong>${totalTime}s</strong></p>
+        <div class="result-box">
+          <span class="rank-badge">${getRank()}</span>
+          <h1>Turno Finalizado, ${escapeHtml(playerName)}!</h1>
+          <div class="final-score">${points} pts</div>
+          <p class="subtitle">Confira o desempenho detalhado da sua operação abaixo.</p>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-val">${correctCount}/${questions.length}</div>
+              <div class="stat-lbl">Acertos</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">${totalTime}s</div>
+              <div class="stat-lbl">Tempo total</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">${renderHearts()}</div>
+              <div class="stat-lbl">Integridade final</div>
+            </div>
           </div>
+
           <div class="summary-list">
             ${records.map(r => `
               <div class="summary-item">
-                <div><strong>Questão ${r.questionNumber} — ${r.status}</strong> (${r.spentSeconds}s de ${TIME_LIMIT}s)</div>
-                <div><strong>Sua escolha:</strong> ${r.chosenOption}</div>
+                <div><strong>Questão ${r.questionNumber} — ${r.status}</strong> • ${r.spentSeconds}s de ${TIME_LIMIT}s • <strong>+${r.earned} pts</strong></div>
+                <p><strong>Sua escolha:</strong> ${r.chosenOption}</p>
               </div>
             `).join("")}
           </div>
+
           <div class="center-actions">
-            <button class="btn btn-primary" onclick="restartQuiz()">Refazer quiz</button>
+            <button class="btn btn-primary" onclick="startGame()">Jogar novamente</button>
+            <button class="btn btn-secondary" onclick="renderStart()">Trocar operador</button>
           </div>
         </div>
       `;
     }
 
-    function restartQuiz() {
-      index = 0;
-      score = 0;
-      records = [];
-      renderQuestion();
-    }
-
-    renderQuestion();
+    renderStart();
   </script>
 </body>
 </html>
